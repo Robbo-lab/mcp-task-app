@@ -1,4 +1,6 @@
 
+"""Define API routes for task management."""
+
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
@@ -10,19 +12,20 @@ from app.repositories.database_task_repository import DatabaseTaskRepository
 from app.routes.router_handler import Router
 from app.services.database import get_session_api
 
+
 task_router = Router.task_router
 
 
 def get_task_handler(session: Session) -> TaskHandler:
-    """Create a TaskHandler with a database repository.
+    """Create a task handler using the supplied database session.
 
     Args:
-        session: The SQLAlchemy database session.
+        session: The database session provided by the API dependency.
 
     Returns:
-        A TaskHandler instance using the database repository.
+        A TaskHandler configured with a DatabaseTaskRepository.
     """
-    repository: DatabaseTaskRepository = DatabaseTaskRepository(session)
+    repository = DatabaseTaskRepository(session)
     return TaskHandler(repository)
 
 
@@ -35,10 +38,21 @@ def get_task_handler(session: Session) -> TaskHandler:
 def get_task_by_name(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ) -> PLTask:
-    """Retrieve a task by its name or return 404 if not found."""
+    """Retrieve a task by its name.
+
+    Args:
+        session: The database session for the current request.
+        name: The exact name of the task to retrieve.
+
+    Returns:
+        The matching task.
+
+    Raises:
+        HTTPException: If the task cannot be found.
+    """
     task = get_task_handler(session).get_task(name)
 
-    if not task:
+    if task is None:
         raise HTTPException(
             status_code=404,
             detail=f"Task with name '{name}' could not be found.",
@@ -56,10 +70,21 @@ def get_task_by_name(
 def get_task_by_id(
     session: Annotated[Session, Depends(get_session_api)], task_id: int
 ) -> PLTask:
-    """Retrieve a task by its ID or return 404 if not found."""
+    """Retrieve a task using its database ID.
+
+    Args:
+        session: The database session for the current request.
+        task_id: The integer ID of the task to retrieve.
+
+    Returns:
+        The matching task.
+
+    Raises:
+        HTTPException: If the task cannot be found.
+    """
     task = get_task_handler(session).get_task(task_id)
 
-    if not task:
+    if task is None:
         raise HTTPException(
             status_code=404,
             detail=f"Task with id '{task_id}' could not be found.",
@@ -76,7 +101,12 @@ def get_task_by_id(
 def delete_task_by_name(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ) -> None:
-    """Delete a task by its name."""
+    """Delete a task using its name.
+
+    Args:
+        session: The database session for the current request.
+        name: The exact name of the task to delete.
+    """
     get_task_handler(session).delete_task(name)
 
 
@@ -85,7 +115,15 @@ def delete_task_by_name(
 def create_task(
     session: Annotated[Session, Depends(get_session_api)], task: PLTask
 ) -> PLTask:
-    """Create and save a new task."""
+    """Create and save a new task.
+
+    Args:
+        session: The database session for the current request.
+        task: The task details to save.
+
+    Returns:
+        The saved task, including its database ID.
+    """
     return get_task_handler(session).add_task(task)
 
 
@@ -95,7 +133,15 @@ def filter_task_by_type(
     session: Annotated[Session, Depends(get_session_api)],
     task_type: str | None = None,
 ) -> list[PLTask]:
-    """List all tasks or filter them by type."""
+    """Retrieve tasks, optionally filtering by task type.
+
+    Args:
+        session: The database session for the current request.
+        task_type: Optional task type used to filter the results.
+
+    Returns:
+        A list of matching tasks.
+    """
     return get_task_handler(session).list_tasks(task_type)
 
 
@@ -107,7 +153,18 @@ def filter_task_by_type(
 def complete_task(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ) -> PLTask:
-    """Mark a task as completed using its name."""
+    """Mark a task as completed using its name.
+
+    Args:
+        session: The database session for the current request.
+        name: The exact name of the task to complete.
+
+    Returns:
+        The updated task.
+
+    Raises:
+        HTTPException: If the task cannot be found.
+    """
     handler = get_task_handler(session)
     task = handler.get_task(name)
 
