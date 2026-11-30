@@ -100,6 +100,7 @@ curl -s "$MCP" -H "Content-Type: application/json" -H "$ACCEPT" -H "$PROTO" -H "
 ```
 
 Get a prompt with arguments
+> Both the key and the value are strings.
 ```bash
 #Set prompt and args
 PROMPT=""
