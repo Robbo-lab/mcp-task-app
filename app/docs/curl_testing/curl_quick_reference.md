@@ -109,13 +109,14 @@ curl -s "\$MCP" \
   -H "Mcp-Session-Id: \$SESSION" \
   -d '{"jsonrpc":"2.0","id":6,"method":"prompts/list","params":{}}'
 
-# Get a prompt with arguments
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":7,"method":"prompts/get","params":{"name":"explain_conversion","arguments":{"input_value":"100","input_unit":"celsius","target_unit":"fahrenheit"}}}'
+Get a prompt with arguments
+> Both the key and the value are strings.
+```bash
+#Set prompt and args
+PROMPT=""
+ARGS="{}"
+
+curl -s "$MCP" -H "Content-Type: application/json" -H "$ACCEPT" -H "$PROTO" -H "Mcp-Session-Id: $SESSION" -d "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"prompts/get\",\"params\":{\"name\":\"\($PROMPT\",\"arguments\":\)$ARGS}}"
 ```
 
 [Troubleshooting](mcp_curl_test_examples.md#4-prompts)
