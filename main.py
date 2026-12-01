@@ -118,8 +118,10 @@ if __name__ == "__main__":
     )
     print(f"HTTP docs:      http://{settings.server_host}:{settings.server_port}/docs")
     print(f"HTTP redoc:     http://{settings.server_host}:{settings.server_port}/redoc")
-    print(f"MCP endpoint:   http://{settings.server_host}:"
-          f"{settings.server_port}/mcp (HTTP)")
+    print(
+        f"MCP endpoint:   http://{settings.server_host}:"
+        f"{settings.server_port}/mcp (HTTP)"
+    )
 
     uvicorn.run(
         app,
