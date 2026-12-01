@@ -1,4 +1,3 @@
-
 import unittest
 
 from app.api.task_handler import TaskHandler
@@ -71,7 +70,6 @@ class TaskTests(unittest.TestCase):
         self.assertEqual("Task1", found_task1.name)
         self.assertEqual("Task2", found_task2.name)
 
-
     def test_finding_task_by_id(self):
         """Test that tasks can be retrieved using their database IDs."""
         task1 = self.handler.add_task(self.example_pltasks[0])
@@ -83,7 +81,6 @@ class TaskTests(unittest.TestCase):
         self.assertEqual("Task1", found_task1.name)
         self.assertEqual("Task2", found_task2.name)
 
-
     def test_deleting_tasks(self):
         """Test that tasks can be deleted using their names."""
         self.handler.add_task(self.example_pltasks[0])
@@ -94,7 +91,6 @@ class TaskTests(unittest.TestCase):
 
         self.assertIsNone(self.handler.get_task("Task1"))
         self.assertIsNone(self.handler.get_task("Task2"))
-
 
     def test_list_tasks_and_filtering(self):
         """Test that tasks can be listed and filtered by their type."""
@@ -113,7 +109,6 @@ class TaskTests(unittest.TestCase):
 
         self.assertEqual(1, len(tasks))
         self.assertEqual("Task1", tasks[0].name)
-
 
     def test_completing_task(self):
         """Test that a task can be completed and saved to the database."""

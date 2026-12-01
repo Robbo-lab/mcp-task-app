@@ -134,9 +134,7 @@ class ListTasksOutput(BaseModel):
     success: bool = Field(
         description="Indicates whether the tasks were retrieved successfully."
     )
-    message: str = Field(
-        description="Human-readable message describing the result."
-    )
+    message: str = Field(description="Human-readable message describing the result.")
     tasks: list[PLTask] | None = Field(
         description="List of tasks returned by the operation, or None if no tasks were found."
     )

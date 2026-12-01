@@ -1,4 +1,3 @@
-
 """Define API routes for task management."""
 
 from typing import Annotated
@@ -11,7 +10,6 @@ from app.data.pydantic_objects import PLTask
 from app.repositories.database_task_repository import DatabaseTaskRepository
 from app.routes.router_handler import Router
 from app.services.database import get_session_api
-
 
 task_router = Router.task_router
 

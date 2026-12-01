@@ -1,4 +1,3 @@
-
 """Handle task operations independently of the storage implementation."""
 
 from datetime import datetime

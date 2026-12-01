@@ -1,4 +1,3 @@
-
 """Test database operations provided by DatabaseTaskRepository."""
 
 import unittest

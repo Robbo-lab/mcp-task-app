@@ -1,21 +1,20 @@
-
 """Provide SQLAlchemy-based storage operations for tasks."""
 
 from datetime import datetime
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.data.database_objects import DBTask
 from app.data.pydantic_objects import PLTask
 from app.repositories.task_repository import TaskRepository
-from app.services.database import DataBaseMethods
 
 
 class DatabaseTaskRepository(TaskRepository):
     """Implement task storage operations using SQLAlchemy.
 
-    This repository converts between the application's PLTask model
-    and the database DBTask model.
+    This repository handles database queries, persistence and conversion
+    between the application's PLTask model and the database DBTask model.
 
     Attributes:
         db: The SQLAlchemy session used for database operations.
@@ -53,10 +52,16 @@ class DatabaseTaskRepository(TaskRepository):
             task_started=task.task_started or datetime.now(),
         )
 
-        new_task = DataBaseMethods.add_object(self.db, new_task)
-
-        if new_task is None:
-            raise RuntimeError("No new task object was created")
+        try:
+            self.db.add(new_task)
+            self.db.commit()
+            self.db.refresh(new_task)
+        except Exception as err:
+            self.db.rollback()
+            raise HTTPException(
+                status_code=404,
+                detail="Object already exists",
+            ) from err
 
         task.id = new_task.id
         return task
@@ -70,11 +75,7 @@ class DatabaseTaskRepository(TaskRepository):
         Returns:
             The matching task as a PLTask, or None if it does not exist.
         """
-        db_task = DataBaseMethods.get_object_by_id(
-            self.db,
-            DBTask,
-            task_id,
-        )
+        db_task = self.db.query(DBTask).filter(DBTask.id == task_id).first()
 
         if db_task is None:
             return None
@@ -90,11 +91,7 @@ class DatabaseTaskRepository(TaskRepository):
         Returns:
             The matching task as a PLTask, or None if it does not exist.
         """
-        db_task = DataBaseMethods.get_object_by_name(
-            self.db,
-            DBTask,
-            name,
-        )
+        db_task = self.db.query(DBTask).filter(DBTask.name == name).first()
 
         if db_task is None:
             return None
@@ -119,10 +116,7 @@ class DatabaseTaskRepository(TaskRepository):
 
         db_tasks = query.all()
 
-        return [
-            PLTask.model_validate(db_task)
-            for db_task in db_tasks
-        ]
+        return [PLTask.model_validate(db_task) for db_task in db_tasks]
 
     def delete(self, name_or_id: str | int) -> None:
         """Delete a task from the database by name or ID.
@@ -132,24 +126,25 @@ class DatabaseTaskRepository(TaskRepository):
 
         Raises:
             TypeError: If the supplied identifier is not a string or integer.
+            HTTPException: If the database deletion fails.
         """
         if isinstance(name_or_id, int):
-            db_task = DataBaseMethods.get_object_by_id(
-                self.db,
-                DBTask,
-                name_or_id,
-            )
+            db_task = self.db.query(DBTask).filter(DBTask.id == name_or_id).first()
         elif isinstance(name_or_id, str):
-            db_task = DataBaseMethods.get_object_by_name(
-                self.db,
-                DBTask,
-                name_or_id,
-            )
+            db_task = self.db.query(DBTask).filter(DBTask.name == name_or_id).first()
         else:
             raise TypeError("name_or_id must be either a name or an ID")
 
         if db_task is not None:
-            DataBaseMethods.delete_object(self.db, db_task)
+            try:
+                self.db.delete(db_task)
+                self.db.commit()
+            except Exception as err:
+                self.db.rollback()
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Object does not exist, {err}",
+                ) from err
 
     def update(self, task: PLTask) -> PLTask | None:
         """Update an existing task in the database.
@@ -170,11 +165,7 @@ class DatabaseTaskRepository(TaskRepository):
         if task.id is None:
             return None
 
-        db_task = (
-            self.db.query(DBTask)
-            .filter(DBTask.id == task.id)
-            .first()
-        )
+        db_task = self.db.query(DBTask).filter(DBTask.id == task.id).first()
 
         if db_task is None:
             return None

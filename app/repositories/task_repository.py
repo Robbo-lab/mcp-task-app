@@ -1,4 +1,3 @@
-
 """Define the interface for task storage implementations."""
 
 from abc import ABC, abstractmethod
