@@ -5,14 +5,14 @@ from app.mcp.mcp_tools.converter_interface import Converter
 
 class MilesToKilometersConverter(Converter):
     @override
-    def convert(self, miles: float) -> float:
+    def convert(self, value: float) -> float:
         """
         Converter function that stores logic for miles to kilometers conversion.
 
         Args:
-            miles (float): Distance in miles.
+            value (float): Distance in miles.
 
         Returns:
             float: Distance in kilometers.
         """
-        return miles / 0.621371
+        return value / 0.621371
