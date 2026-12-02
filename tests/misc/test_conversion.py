@@ -26,3 +26,7 @@ def test_one_mile_conversion():
     result = converter.convert(1)
 
     assert result == pytest.approx(1 / 0.621371)
+
+def test_converter_is_abstract():
+    with pytest.raises(TypeError, match="convert"):
+        Converter()
