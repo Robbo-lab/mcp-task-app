@@ -12,7 +12,11 @@ task_router = Router.task_router
 
 
 # Search for a task by name
-@task_router.get("/tasks/by-name/{name}", response_model=PLTask)
+@task_router.get(
+    "/tasks/by-name/{name}",
+    response_model=PLTask,
+    operation_id="get_task_by_name_get_name_get",
+)
 def get_task_by_name(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ) -> PLTask:
@@ -28,7 +32,11 @@ def get_task_by_name(
 
 
 # Search for a task by ID
-@task_router.get("/tasks/{task_id}", response_model=PLTask)
+@task_router.get(
+    "/tasks/{task_id}",
+    response_model=PLTask,
+    operation_id="get_task_by_id_get_id_get",
+)
 def get_task_by_id(
     session: Annotated[Session, Depends(get_session_api)], task_id: int
 ) -> PLTask:
@@ -39,11 +47,15 @@ def get_task_by_id(
         raise HTTPException(
             status_code=404, detail=f"Task with id '{task_id}' could not be found."
         )
+
     return task
 
 
 # Delete a task by name
-@task_router.delete("/tasks/by-name/{name}")
+@task_router.delete(
+    "/tasks/by-name/{name}",
+    operation_id="delete_task_by_name_delete_post",
+)
 def delete_task_by_name(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ):
@@ -52,7 +64,7 @@ def delete_task_by_name(
 
 
 # Create a task in a Schema
-@task_router.post("/tasks")
+@task_router.post("/tasks", operation_id="create_task_add_post")
 def create_task(
     session: Annotated[Session, Depends(get_session_api)], task: PLTask
 ) -> PLTask:
@@ -61,7 +73,7 @@ def create_task(
 
 
 # List all the tasks, with or without parameters
-@task_router.get("/tasks")
+@task_router.get("/tasks", operation_id="filter_task_by_type_task_list_get")
 def filter_task_by_type(
     session: Annotated[Session, Depends(get_session_api)], task_type: str | None = None
 ) -> list[PLTask]:
@@ -70,7 +82,10 @@ def filter_task_by_type(
 
 
 # Complete a task by name
-@task_router.patch("/tasks/by-name/{name}/complete")
+@task_router.patch(
+    "/tasks/by-name/{name}/complete",
+    operation_id="complete_task_complete_post",
+)
 def complete_task(
     session: Annotated[Session, Depends(get_session_api)], name: str
 ) -> PLTask:

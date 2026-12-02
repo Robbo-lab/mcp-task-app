@@ -121,8 +121,11 @@ curl -s -X POST "$BASE/convert-miles-to-kilometers" \
   -H "$AUTH" \
   -d '{"miles": 3.1}'
   
-# Task endpoints
+```
 
+## Task REST API Examples
+
+```bash
 # Get task by name
 curl "$BASE/tasks/by-name/Example"
 
@@ -145,7 +148,6 @@ curl -X DELETE "$BASE/tasks/by-name/Example"
 
 # Complete task
 curl -X PATCH "$BASE/tasks/by-name/Example/complete"
-
 ```
 
 Each command returns JSON (tools/resources/prompts over MCP) or plain text/JSON (HTTP endpoints). Adjust `BASE`, `MCP`, or bearer token if you run the server on a different host/port.
