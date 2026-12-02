@@ -40,6 +40,9 @@ class TestSettings:
     def test_settings_default_mcp_base_url(self):
         assert settings.mcp_base_url == "http://localhost:8003"
 
+    def test_settings_default_mcp_base_url_no_slash(self):
+        assert not settings.mcp_base_url.endswith("/")
+
     def test_settings_default_mcp_protocol_version(self):
         assert settings.mcp_protocol_version == "2026-07-28"
 
