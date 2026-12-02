@@ -1,4 +1,5 @@
 import json
+import os
 from collections.abc import Generator
 from typing import Any
 
@@ -16,7 +17,7 @@ CLIENT_INFO_KEY = "io.modelcontextprotocol/clientInfo"
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    return settings.mcp_base_url
+    return os.getenv("MCP_BASE_URL", settings.mcp_base_url).rstrip("/")
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +27,7 @@ def mcp_url(base_url: str) -> str:
 
 @pytest.fixture(scope="session")
 def protocol_version() -> str:
-    return settings.mcp_protocol_version
+    return os.getenv("MCP_PROTOCOL_VERSION", settings.mcp_protocol_version)
 
 
 @pytest.fixture(scope="session")
