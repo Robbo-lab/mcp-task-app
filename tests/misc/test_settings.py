@@ -46,7 +46,7 @@ class TestSettings:
     # Validation
     def test_server_host_invalid_raises_validation_error(self):
         with pytest.raises(ValidationError):
-            Settings(server_host=[])
+            Settings(server_host=[])  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.parametrize("port", [-3, "-8003", "word"])
     def test_server_port_invalid_raises_validation_error(self, port):
