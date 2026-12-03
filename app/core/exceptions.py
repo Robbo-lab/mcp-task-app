@@ -1,3 +1,6 @@
+from fastapi import HTTPException
+
+
 class ValidationError(Exception):
     """Shared Validation exception for core business logic.
 
@@ -9,3 +12,10 @@ class ValidationError(Exception):
     def __init__(self, message: str = "Validation error"):
         self.message = message
         super().__init__(message)
+
+
+class APIException(HTTPException):
+    """Shared HTTP exception for API error handling."""
+
+    def __init__(self, status_code: int, detail: str):
+        super().__init__(status_code=status_code, detail=detail)

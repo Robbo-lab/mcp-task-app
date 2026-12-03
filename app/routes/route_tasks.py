@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.api.task_handler import TaskHandler
+from app.core.exceptions import APIException
 from app.data.pydantic_objects import PLTask
 from app.routes.router_handler import Router
 from app.services.database import get_session_api
@@ -24,7 +25,7 @@ def get_task_by_name(
     task = TaskHandler.get_task(session, name)
 
     if not task:
-        raise HTTPException(
+        raise APIException(
             status_code=404, detail=f"Task with name '{name}' could not be found."
         )
 
@@ -44,7 +45,7 @@ def get_task_by_id(
     task = TaskHandler.get_task(session, task_id)
 
     if not task:
-        raise HTTPException(
+        raise APIException(
             status_code=404, detail=f"Task with id '{task_id}' could not be found."
         )
 
@@ -91,4 +92,10 @@ def complete_task(
 ) -> PLTask:
     """Mark a task as completed using its name."""
     task = TaskHandler.get_task(session, name)
+    if not task:
+        raise APIException(
+            status_code=404,
+            detail=f"Task with name '{name}' could not be found.",
+        )
+
     return TaskHandler.complete_task(session, task)
