@@ -11,6 +11,7 @@ def test_get_task_by_name_not_found():
 
     response = client.get("/tasks/by-name/NonExistentTask")
     assert response.status_code == HTTP_NOT_FOUND
+    assert response.json() == {"detail": "Task with name 'NonExistentTask' could not be found."}
 
 
 def test_get_task_by_id_not_found():
@@ -18,6 +19,7 @@ def test_get_task_by_id_not_found():
 
     response = client.get("/tasks/999999")
     assert response.status_code == HTTP_NOT_FOUND
+    assert response.json() == {"detail": "Task with id '999999' could not be found."}
 
 
 def test_list_tasks():

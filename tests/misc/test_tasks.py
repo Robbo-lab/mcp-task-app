@@ -1,6 +1,9 @@
 import unittest
 
+from starlette import status
+
 from app.api.task_handler import TaskHandler
+from app.core.exceptions import APIException
 from app.data.database_objects import DBTask
 from app.data.pydantic_objects import PLTask
 from app.services.database import LocalSession, clear_table
@@ -92,6 +95,36 @@ class TaskTests(unittest.TestCase):
 
         self.assertFalse(TaskHandler.get_task(self.session, "Task1"))
         self.assertFalse(TaskHandler.get_task(self.session, "Task2"))
+
+    def test_deleting_nonexistent_task(self):
+        clear_table(self.session, DBTask)
+
+        with self.assertRaises(APIException) as context:
+            TaskHandler.delete_task(self.session, "Unknown task")
+
+        self.assertEqual(
+            context.exception.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_completing_nonexistent_task(self):
+        clear_table(self.session, DBTask)
+
+        task = PLTask(
+            id=999999,
+            name="Unknown task",
+            type="Testing",
+            description="Nonexistent task",
+            completed=False,
+        )
+
+        with self.assertRaises(APIException) as context:
+            TaskHandler.complete_task(self.session, task)
+
+        self.assertEqual(
+            context.exception.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
 
     def test_list_tasks_and_filtering(self):
         clear_table(self.session, DBTask)
