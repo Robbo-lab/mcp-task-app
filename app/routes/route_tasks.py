@@ -44,12 +44,16 @@ def get_task_by_id(
 
 @task_router.post("/delete")
 def delete_task_by_name(
-    session: Annotated[Session, Depends(get_session_api)], name: str | None = None
+    session: Annotated[Session, Depends(get_session_api)],
+    name: Annotated[str, Query(description="Exact name of the task to delete.")]
 ):
-    if name is None:
-        raise HTTPException(status_code=400, detail="name is required")
-    TaskHandler.delete_task(session, name)
+    deleted = TaskHandler.delete_task(session, name)
 
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+        detail=f"Task with name '{name}' could not be found."
+        )
 
 @task_router.post("/add")
 def create_task(
@@ -73,9 +77,12 @@ def filter_task_by_type(
 
 @task_router.post("/complete")
 def complete_task(
-    session: Annotated[Session, Depends(get_session_api)], name: str | None = None
+    session: Annotated[Session, Depends(get_session_api)],
+    name: Annotated[str, Query(description="Exact name of the task to mark as completed.")]
 ) -> PLTask:
-    if name is None:
-        raise HTTPException(status_code=400, detail="name is required")
-    task = TaskHandler.get_task(session, name)
+    task = TaskHandler.get_task_by_name(session, name)
+    if task is None:
+        raise HTTPException(
+            status_code=404, detail=f"Task with name '{name}' could not be found."
+        )
     return TaskHandler.complete_task(session, task)

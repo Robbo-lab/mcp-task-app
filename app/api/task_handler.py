@@ -54,7 +54,7 @@ class TaskHandler:
 
     # Deletes a task based on int or str inputted
     @classmethod
-    def delete_task(cls, db: Session, name_or_id: int | str):
+    def delete_task(cls, db: Session, name_or_id: int | str) -> bool:
         if isinstance(name_or_id, int):
             task = DataBaseMethods.get_object_by_id(db, DBTask, name_or_id)
         elif isinstance(name_or_id, str):
@@ -63,8 +63,8 @@ class TaskHandler:
             raise TypeError("name_or_id must be either a name or an id")
 
         if task:
-            DataBaseMethods.delete_object(db, task)
-
+           return DataBaseMethods.delete_object(db, task)
+        return False
 
     @classmethod
     def get_task(cls, db: Session, name_or_id: str | int) -> PLTask | None:
