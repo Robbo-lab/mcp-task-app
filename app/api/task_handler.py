@@ -65,30 +65,45 @@ class TaskHandler:
         if task:
             DataBaseMethods.delete_object(db, task)
 
-    # Don't like repetitive nature of this func
+
     @classmethod
-    def get_task(cls, db, name: str | int):
+    def get_task(cls, db: Session, name_or_id: str | int) -> PLTask | None:
         """
-        This method gets a task by either it's name or id.
+        Retrieve a task by either its name or ID.
 
         Args:
-            db (Session): Session
-            name (str, int): Name or ID of task
+            db (Session): Database session.
+            name_or_id (str | int): Name or ID of the task.
 
         Returns:
-            task (PLTask): pydantic object of task in this case a PLTask
+            PLTask | None: The retrieved task or None if not found.
         """
-        if type(name) is str:
-            dbtask = DataBaseMethods.get_object_by_name(db, DBTask, name)
-        elif type(name) is int:
-            dbtask = DataBaseMethods.get_object_by_id(db, DBTask, name)
+        if isinstance(name_or_id, str):
+            return cls.get_task_by_name(db, name_or_id)
+        elif isinstance(name_or_id, int):
+            return cls.get_task_by_id(db, name_or_id)
         else:
-            raise Exception("Name must be int or str")
+            raise TypeError("name_or_id must be either a name or an id")
 
+    @classmethod
+    def get_task_by_name(cls, db: Session, name: str) -> PLTask | None:
+        """
+        This method gets a task by its name.
+        """
+        dbtask = DataBaseMethods.get_object_by_name(db, DBTask, name)
         if dbtask:
-            # makes sure that the returned task is a pydantic object
             return cls.__from_db_to_pl(dbtask)
-        return False
+        return None
+
+    @classmethod
+    def get_task_by_id(cls, db: Session, task_id: int) -> PLTask | None:
+        """
+        This method gets a task by ID.
+        """
+        dbtask = DataBaseMethods.get_object_by_id(db, DBTask, task_id)
+        if dbtask:
+            return cls.__from_db_to_pl(dbtask)
+        return None
 
     @classmethod
     def list_tasks(cls, db: Session, _type: str | None = None):
