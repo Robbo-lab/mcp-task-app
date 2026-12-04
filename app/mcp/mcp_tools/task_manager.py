@@ -53,9 +53,9 @@ class GetTaskByNameInput(BaseModel):
 
 
 class GetTaskByIdInput(BaseModel):
-    """Input schema for retrieving a task by its name."""
+    """Input schema for retrieving a task by its ID."""
 
-    id: str = Field(description="Exact id of the task to search for.")
+    id: int = Field(description="Unique id of the task to retrieve.")
 
 
 class DeleteTaskByNameInput(BaseModel):
@@ -207,7 +207,11 @@ def delete_task_tool(
     """
     enforce_task_write_permissions(principal)
 
-    TaskHandler.delete_task(session, body.name)
+    deleted = TaskHandler.delete_task(session, body.name)
+    if not deleted:
+        return DeleteTaskByNameOutput(
+            message=f"Task '{body.name}' was not found",
+        )
     return DeleteTaskByNameOutput(
         message=f"Task '{body.name}' was deleted",
     )
@@ -236,10 +240,9 @@ def get_task_by_name_tool(
     """
     enforce_task_read_permissions(principal)
 
-    try:
-        task = TaskHandler.get_task(session, body.name)
-    except Exception as e:
-        raise e
+
+    task = TaskHandler.get_task_by_name(session, body.name)
+
 
     if task is None:
         return GetTaskOutput(
@@ -250,7 +253,7 @@ def get_task_by_name_tool(
 
     return GetTaskOutput(
         success=True,
-        message=f"Task '{body.name}' was completed",
+        message=f"Task '{body.name}' was retrieved successfully",
         task=task,
     )
 
@@ -278,10 +281,8 @@ def get_task_by_id_tool(
     """
     enforce_task_read_permissions(principal)
 
-    try:
-        task = TaskHandler.get_task(session, body.id)
-    except Exception as e:
-        raise e
+    task = TaskHandler.get_task_by_id(session, body.id)
+
 
     if task is None:
         return GetTaskOutput(
@@ -292,7 +293,7 @@ def get_task_by_id_tool(
 
     return GetTaskOutput(
         success=True,
-        message=f"Task '{body.id}' was completed",
+        message=f"Task '{body.id}' was retrieved successfully",
         task=task,
     )
 
@@ -358,7 +359,7 @@ def complete_task_tool(
     """
     enforce_task_write_permissions(principal)
 
-    task = TaskHandler.get_task(session, body.name)
+    task = TaskHandler.get_task_by_name(session, body.name)
 
     if task is None:
         return GetTaskOutput(
