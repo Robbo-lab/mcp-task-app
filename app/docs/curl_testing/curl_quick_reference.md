@@ -53,27 +53,29 @@ Discover the server: supported versions, capabilities, server info
 ```bash
 mcp server/discover
 ```
-[Troubleshooting](mcp_curl_test_examples.md#1-mcp-handshake)
+
+Call direct HTTP route (JSON body) -- Pick one, depending on if #Auth is required
+```bash
+MILES=
+curl -s -X POST "$BASE/convert-miles-to-kilometers" -H "Content-Type: application/json" -H $AUTH -d "{\"miles\": $MILES}"
+curl -s -X POST "$BASE/convert-miles-to-kilometers" -H "Content-Type: application/json"  -d "{\"miles\": $MILES}"
+```
+> [Troubleshooting](mcp_curl_test_examples.md#5-optional-plain-http-endpoint-checks)
 
 ## Tools
 
 List available tools
 ```bash
-# List available tools
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+mcp tools/list | python -c 'import sys,json; payload=sys.stdin.read(); tools=json.loads(payload)["result"]["tools"]; [(print(t["name"]), [print("  "+k+" ("+v.get("type","unknown")+(", required" if k in t.get("inputSchema",{}).get("required",[]) else ", optional")+")") for k,v in t.get("inputSchema",{}).get("properties",{}).items()]) for t in tools]'
+```
 
-# Call a tool
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"miles_to_kilometers_miles_to_kilometers_post","arguments":{"miles":3.1}}}'
+Call a tool
+```bash
+#Set your Tool & Args individually then run
+TOOL=""
+ARGS='{"":}'
+
+mcp tools/call "\"name\":\"$TOOL\",\"arguments\":$ARGS" "$TOOL"
 ```
 > [Troubleshooting](mcp_curl_test_examples.md#2-list-and-call-tools)
 
@@ -81,20 +83,15 @@ curl -s "\$MCP" \
 
 ```bash
 # List available resources
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":4,"method":"resources/list","params":{}}'
+mcp resources/list | python -c 'import sys,json; data=sys.stdin.read(); [print(r["name"]+": "+r["uri"]) for r in json.loads(data)["result"]["resources"]]'
+```
 
-# Read a resource
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":5,"method":"resources/read","params":{"uri":"resource://unit_reference"}}'
+Read a resource
+```bash
+#Set URI then run
+URI=""
+
+mcp resources/read "\"uri\":\"$URI\"" "$URI"
 ```
 > [Troubleshooting](mcp_curl_test_examples.md#3-resources)
 
@@ -102,21 +99,16 @@ curl -s "\$MCP" \
 
 ```bash
 # List available prompts
-curl -s "\$MCP" \
-  -H "Content-Type: application/json" \
-  -H "\$ACCEPT" \
-  -H "\$PROTO" \
-  -H "Mcp-Session-Id: \$SESSION" \
-  -d '{"jsonrpc":"2.0","id":6,"method":"prompts/list","params":{}}'
+mcp prompts/list | python -c 'import sys,json; prompts=json.loads(sys.stdin.read().strip())["result"]["prompts"]; [(print(p["name"]), [print("  "+a["name"]+(" (required)" if a.get("required") else " (optional)")) for a in p.get("arguments",[])]) for p in prompts]'
+```
 
 Get a prompt with arguments
 > Both the key and the value are strings.
 ```bash
 #Set prompt and args
 PROMPT=""
-ARGS="{}"
+ARGS='{"":"",}'
 
-curl -s "$MCP" -H "Content-Type: application/json" -H "$ACCEPT" -H "$PROTO" -H "Mcp-Session-Id: $SESSION" -d "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"prompts/get\",\"params\":{\"name\":\"\($PROMPT\",\"arguments\":\)$ARGS}}"
+mcp prompts/get "\"name\":\"$PROMPT\",\"arguments\":$ARGS" "$PROMPT"
 ```
-
-[Troubleshooting](mcp_curl_test_examples.md#4-prompts)
+> [Troubleshooting](mcp_curl_test_examples.md#4-prompts)
