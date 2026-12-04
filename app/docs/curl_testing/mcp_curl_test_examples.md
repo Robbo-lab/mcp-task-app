@@ -1,5 +1,9 @@
 # MCP curl testing
 
+**curl quick reference**
+Looking for copy-pasteable commands? See: [Developers Quick Curl reference](curl_quick_reference.md)
+For detailed test scenarios and expected outputs continue.
+
 Use these commands against the running MCP/HTTP server started with `python main.py` (defaults to `http://localhost:8003`).
 
 The server speaks MCP protocol **2026-07-28 only**. That protocol is stateless: there is no `initialize` handshake and no `Mcp-Session-Id`. Instead, every request carries:
