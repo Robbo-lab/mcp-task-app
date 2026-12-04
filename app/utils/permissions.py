@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from get_principal import Principal
+from app.utils.get_principal import Principal
 
 READ_ROLES = {"task.read"}
 READ_SCOPES = {"tasks:read"}
