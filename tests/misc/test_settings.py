@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.settings import Settings, settings
+from app.core.settings import Settings, settings, get_mcp_base_url, get_mcp_protocol_version
 
 # ruff: noqa: PLR6301
 SERVER_PORT = 8003
@@ -55,3 +55,19 @@ class TestSettings:
     def test_server_port_invalid_raises_validation_error(self, port):
         with pytest.raises(ValidationError):
             Settings(server_port=port)
+
+
+# Environment overrides
+def test_mcp_base_url_default(monkeypatch):
+    monkeypatch.delenv("MCP_BASE_URL", raising=False)
+    assert get_mcp_base_url() == settings.mcp_base_url.rstrip("/")
+
+
+def test_mcp_base_url_env_override(monkeypatch):
+    monkeypatch.setenv("MCP_BASE_URL", "http://example.com:9000/")
+    assert get_mcp_base_url() == "http://example.com:9000"
+
+
+def test_mcp_protocol_version_from_env(monkeypatch):
+    monkeypatch.setenv("MCP_PROTOCOL_VERSION", "1900-01-01")
+    assert get_mcp_protocol_version() == "1900-01-01"
