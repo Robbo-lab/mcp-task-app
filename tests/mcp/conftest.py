@@ -1,10 +1,11 @@
 import json
-import os
 from collections.abc import Generator
 from typing import Any
 
 import httpx
 import pytest
+
+from app.core import settings
 
 collect_ignore = ["test_explain_prompt.py", "test_usage_prompt.py"]
 
@@ -15,7 +16,7 @@ CLIENT_INFO_KEY = "io.modelcontextprotocol/clientInfo"
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    return os.getenv("MCP_BASE_URL", "http://localhost:8003").rstrip("/")
+    return settings.get_mcp_base_url()
 
 
 @pytest.fixture(scope="session")
@@ -25,7 +26,7 @@ def mcp_url(base_url: str) -> str:
 
 @pytest.fixture(scope="session")
 def protocol_version() -> str:
-    return os.getenv("MCP_PROTOCOL_VERSION", "2026-07-28")
+    return settings.get_mcp_protocol_version()
 
 
 @pytest.fixture(scope="session")
