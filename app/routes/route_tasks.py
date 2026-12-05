@@ -4,7 +4,7 @@ from fastapi import Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.task_handler import TaskHandler
-from app.data.pydantic_objects import PLTask
+from app.data.pydantic_objects import PLTask, TaskType
 from app.routes.router_handler import Router
 from app.services.database import get_session_api
 
@@ -70,10 +70,13 @@ def create_task(
 
 @task_router.get("/task-list")
 def filter_task_by_type(
-    session: Annotated[Session, Depends(get_session_api)], task_type: str | None = None
+    session: Annotated[Session, Depends(get_session_api)],
+    task_type: Annotated[
+    TaskType | None,
+    Query(description="Task category to filter by. Omit to retrieve all tasks.")
+] = None
 ) -> list[PLTask]:
     return TaskHandler.list_tasks(session, task_type)
-
 
 @task_router.post("/complete")
 def complete_task(

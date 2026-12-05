@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.data.database_objects import DBTask
-from app.data.pydantic_objects import PLTask
+from app.data.pydantic_objects import PLTask, TaskType
 from app.services.database import DataBaseMethods
 
 
@@ -106,9 +106,21 @@ class TaskHandler:
         return None
 
     @classmethod
-    def list_tasks(cls, db: Session, _type: str | None = None):
+    def list_tasks(
+            cls, db: Session, task_type: TaskType | None = None
+    ) -> list[PLTask]:
+        """
+        Retrieve all tasks or filter tasks by category.
 
-        tasks = DataBaseMethods.query_db(db, DBTask, "type", _type)
+        Args:
+            db (Session): Database session.
+            task_type (TaskType | None): Optional task category filter.
+
+        Returns:
+            list[PLTask]: List of tasks matching the filter,
+                or all tasks if no filter is provided.
+        """
+        tasks = DataBaseMethods.query_db(db, DBTask, "type", task_type)
         new_list = []
 
         for task in tasks:

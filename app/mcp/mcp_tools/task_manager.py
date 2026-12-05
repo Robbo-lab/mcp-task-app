@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.task_handler import TaskHandler
-from app.data.pydantic_objects import PLTask
+from app.data.pydantic_objects import PLTask, TaskType
 from app.services.database import get_session_api
 from app.utils.get_principal import Principal
 from app.utils.permissions import (
@@ -65,10 +65,11 @@ class DeleteTaskByNameInput(BaseModel):
 
 
 class ListTasksInput(BaseModel):
-    """Input schema for listing tasks by status."""
+    """Input schema for listing tasks by categories."""
 
-    task_type: str = Field(
-        description="Task status filter. Valid values are 'Pending' or 'Completed'. Defaults to 'Pending'."
+    task_type: TaskType | None = Field(
+        default=None,
+        description="Task category to filter by. Valid values are Agriculture and Construction. Omit to retrieve all tasks."
     )
 
 
@@ -303,21 +304,22 @@ def list_tasks_tool(
     principal: Principal,
     body: ListTasksInput,
 ) -> ListTasksOutput:
-    """Retrieve a list of tasks filtered by status.
+    """Retrieve all tasks or filter tasks by category.
 
-    Use this tool when the user wants to view multiple tasks,
-    such as all pending or all completed tasks.
+    Use this tool when the user wants to view all tasks
+    belonging to a specific category, such as Agriculture or Construction.
 
     Args:
         session: Database session used to access task data.
-        body: Request containing the task status filter.
+        body: Request containing an optional task category filter.
         principal: Authenticated principal used for permission checks.
 
     Returns:
-            ListTasksOutput containing:
-        - success: Whether matching tasks were found.
+        ListTasksOutput containing:
+        - success: Whether the tasks were retrieved successfully.
         - message: Description of the operation result.
-        - tasks: List of tasks matching the requested status.
+        - tasks: List of tasks matching the requested category,
+          or all tasks if no category is provided.
     """
     enforce_task_read_permissions(principal)
 
@@ -416,10 +418,11 @@ TOOL_DEFINITION = [
     {
         "name": "list_tasks",
         "description": (
-            "List tasks filtered by status. Use to retrieve pending or completed tasks."
+            "Retrieve all tasks or filter tasks by category. "
+            "Supported categories are Agriculture and Construction."
         ),
         "func": list_tasks_tool,
-        "tags": {"task", "list", "filter", "completed", "pending"},
+        "tags": {"task", "list", "filter", "category", "type"},
     },
     {
         "name": "complete_task",
