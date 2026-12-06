@@ -14,9 +14,27 @@ CLIENT_CAPABILITIES_KEY = "io.modelcontextprotocol/clientCapabilities"
 CLIENT_INFO_KEY = "io.modelcontextprotocol/clientInfo"
 
 
+def base_url_env_or_default() -> str:
+    """
+    Effective base URL.
+    Returns env var MCP_BASE_URL if set, else the settings default.
+    Note this may not disagree with app.core.settings.settings.mcp_base_url.
+    """
+    return os.getenv("MCP_BASE_URL", settings.mcp_base_url).rstrip("/")
+
+
+def protocol_version_env_or_default() -> str:
+    """
+    Effective protocol version.
+    Returns env var MCP_PROTOCOL_VERSION if set, else the settings default.
+    Note this may disagree with app.core.settings.settings.mcp_protocol_version.
+    """
+    return os.getenv("MCP_PROTOCOL_VERSION", settings.mcp_protocol_version)
+
+
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    return settings.get_mcp_base_url()
+    return base_url_env_or_default()
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +44,7 @@ def mcp_url(base_url: str) -> str:
 
 @pytest.fixture(scope="session")
 def protocol_version() -> str:
-    return settings.get_mcp_protocol_version()
+    return protocol_version_env_or_default()
 
 
 @pytest.fixture(scope="session")
