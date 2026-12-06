@@ -12,6 +12,9 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def setup_database():
     with LocalSession() as session:
+        if session.get_bind().url.database != "./test_issue11.db":
+            pytest.fail("REST tests must use the dedicated test database.")
+
         clear_table(session, DBTask)
 
 def test_get_task_by_name_missing_name():
