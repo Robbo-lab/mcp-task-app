@@ -1,11 +1,12 @@
 import json
+import os
 from collections.abc import Generator
 from typing import Any
 
 import httpx
 import pytest
 
-from app.core import settings
+from app.core.settings import settings
 
 collect_ignore = ["test_explain_prompt.py", "test_usage_prompt.py"]
 
@@ -17,8 +18,7 @@ CLIENT_INFO_KEY = "io.modelcontextprotocol/clientInfo"
 def base_url_env_or_default() -> str:
     """
     Effective base URL.
-    Returns env var MCP_BASE_URL if set, else the settings default.
-    Note this may not disagree with app.core.settings.settings.mcp_base_url.
+    Note this may disagree with app.core.settings.settings.mcp_base_url.
     """
     return os.getenv("MCP_BASE_URL", settings.mcp_base_url).rstrip("/")
 
@@ -26,7 +26,6 @@ def base_url_env_or_default() -> str:
 def protocol_version_env_or_default() -> str:
     """
     Effective protocol version.
-    Returns env var MCP_PROTOCOL_VERSION if set, else the settings default.
     Note this may disagree with app.core.settings.settings.mcp_protocol_version.
     """
     return os.getenv("MCP_PROTOCOL_VERSION", settings.mcp_protocol_version)
