@@ -1,3 +1,5 @@
+from starlette import status
+
 from tests.mcp.conftest import parse_mcp_response
 
 
@@ -41,3 +43,20 @@ def test_tools_call_miles_to_km(mcp_client):
     print(f"[test_tools_call_miles_to_km] result={result}")
     assert isinstance(result, dict)
     assert "content" in result or "structuredContent" in result
+
+
+def test_tools_call_missing_task_returns_error(mcp_client):
+    response = mcp_client.rpc(
+        "tools/call",
+        {
+            "name": "get_task_by_id_get_id_get",
+            "arguments": {"task_id": 999999},
+        },
+        id=4,
+    )
+
+    body = parse_mcp_response(response)
+
+    assert response.status_code == status.HTTP_200_OK
+    assert body["result"]["isError"] is True
+    assert "HTTP error 404" in body["result"]["content"][0]["text"]

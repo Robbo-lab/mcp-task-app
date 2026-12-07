@@ -1,8 +1,8 @@
 from datetime import datetime
 
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import APIException
 from app.data.database_objects import DBTask
 from app.data.pydantic_objects import PLTask
 from app.services.database import DataBaseMethods
@@ -64,6 +64,8 @@ class TaskHandler:
 
         if task:
             DataBaseMethods.delete_object(db, task)
+        else:
+            raise APIException(status_code=404, detail="Task not found")
 
     # Don't like repetitive nature of this func
     @classmethod
@@ -107,7 +109,7 @@ class TaskHandler:
         task.task_ended = datetime.now()
 
         if task.id is None:
-            raise HTTPException(status_code=400, detail="task id is required")
+            raise APIException(status_code=400, detail="task id is required")
         dbtask = DataBaseMethods.get_object_by_id(db, DBTask, task.id)
 
         if dbtask:
@@ -118,16 +120,16 @@ class TaskHandler:
                 db.commit()
                 return task
             except Exception as err:
-                raise HTTPException(status_code=500, detail=str(err)) from err
+                raise APIException(status_code=500, detail=str(err)) from err
         else:
-            raise HTTPException(status_code=404, detail="Task not found")
+            raise APIException(status_code=404, detail="Task not found")
 
     @classmethod
     def task_run_duration(cls, task: PLTask):
         if task.task_started and task.task_ended:
             time_elapsed = task.task_ended - task.task_started
             return time_elapsed.total_seconds()
-        raise HTTPException(status_code=500, detail="Task hasn't finished running")
+        raise APIException(status_code=500, detail="Task hasn't finished running")
 
     @classmethod
     def __from_db_to_pl(cls, dbtask: DBTask):
