@@ -1,0 +1,24 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "Unit Converter MCP Server",
+        "version": "1.2.1"
+      }
+    },
+    "ttlMs": 300000,
+    "cacheScope": "public",
+    "supportedVersions": ["2026-07-28"],
+    "capabilities": {
+      "logging": {},
+      "prompts": { "listChanged": false },
+      "resources": { "subscribe": false, "listChanged": false },
+      "tools": { "listChanged": false },
+      "extensions": { "io.modelcontextprotocol/ui": {} }
+    },
+    "instructions": "Unit conversion tools with supporting resources and prompts.",
+    "resultType": "complete"
+  }
+}
