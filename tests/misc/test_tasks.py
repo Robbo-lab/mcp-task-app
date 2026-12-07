@@ -43,6 +43,9 @@ class TaskTests(unittest.TestCase):
             ),
         ]
 
+    def tearDown(self):
+        self.session.close()
+
     def test_creating_tasks(self):
         task1 = TaskHandler.create_task(
             "Task1", "Agriculture", "Give names for 100 plants", False
@@ -145,6 +148,46 @@ class TaskTests(unittest.TestCase):
         etask.completed = True
         etask.task_ended = task.task_ended
         self.assertEqual(etask, task)
+
+    def test_updating_task_changes_only_given_fields(self):
+        clear_table(self.session, DBTask)
+        TaskHandler.add_task_to_db(self.session, self.example_pltasks[0])
+
+        task = TaskHandler.update_task(
+            self.session, "Task1", PLTask(description="Give names for 200 plants")
+        )
+
+        self.assertEqual(task.description, "Give names for 200 plants")
+        self.assertEqual(task.name, "Task1")
+        self.assertEqual(task.type, "Agriculture")
+        self.assertEqual(TaskHandler.get_task(self.session, 1), task)
+
+    def test_updating_task_by_id_can_rename(self):
+        clear_table(self.session, DBTask)
+        TaskHandler.add_task_to_db(self.session, self.example_pltasks[0])
+
+        task = TaskHandler.update_task(self.session, 1, PLTask(name="Renamed"))
+
+        self.assertEqual(task.name, "Renamed")
+        self.assertFalse(TaskHandler.get_task(self.session, "Task1"))
+
+    def test_updating_nonexistent_task(self):
+        clear_table(self.session, DBTask)
+
+        with self.assertRaises(APIException) as context:
+            TaskHandler.update_task(self.session, "Unknown task", PLTask(type="X"))
+
+        self.assertEqual(context.exception.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_updating_task_to_existing_name(self):
+        clear_table(self.session, DBTask)
+        TaskHandler.add_task_to_db(self.session, self.example_pltasks[0])
+        TaskHandler.add_task_to_db(self.session, self.example_pltasks[1])
+
+        with self.assertRaises(APIException) as context:
+            TaskHandler.update_task(self.session, "Task1", PLTask(name="Task2"))
+
+        self.assertEqual(context.exception.status_code, status.HTTP_409_CONFLICT)
 
 
 if __name__ == "__main__":
