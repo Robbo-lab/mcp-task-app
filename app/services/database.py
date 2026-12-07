@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from fastapi import HTTPException
@@ -10,7 +11,13 @@ from sqlalchemy.orm import Session, declarative_base, sessionmaker
 if TYPE_CHECKING:
     from app.data.database_objects import DBTask
 
-Database_url = os.getenv("DATABASE_URL", "sqlite:///./Database.db")
+# Anchor the default to the project root, not the current folder, so the app,
+# the tests and the Sphinx build (which runs from app/docs/sphinx-docs) all
+# agree on one file instead of creating a new Database.db wherever they start.
+DEFAULT_DATABASE_PATH = Path(__file__).resolve().parents[2] / "Database.db"
+Database_url = os.getenv(
+    "DATABASE_URL", f"sqlite:///{DEFAULT_DATABASE_PATH.as_posix()}"
+)
 Engine = create_engine(Database_url, connect_args={"check_same_thread": False})
 LocalSession = sessionmaker(bind=Engine, autocommit=False, autoflush=False)
 Base = declarative_base()
