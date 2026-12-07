@@ -1,32 +1,53 @@
-# this is an optional command runner using the "just" cli tool to make a starting server's
-# and complex command easier
+# Optional command runner: https://github.com/casey/just
+# Install: `uv tool install rust-just` (or see README "Tool Installation Notes").
+# Every recipe uses uv, so it behaves the same on macOS, Linux and Windows.
+# Run `just` on its own to list the recipes.
+#
+# `check` and `test` run the same commands as CI (.github/workflows/ci.yml),
+# so if `just ci` passes locally, the lint and unit-test jobs will pass too.
 
-# more info on how to install here: https://github.com/casey/just#packages
-# or run: `uv tool install rust-just`
-# then run a recipe like 'just run' in your console
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-# uv if installed, otherwise the activated virtual environment's python
-PYTHON := `command -v uv >/dev/null 2>&1 && echo "uv run python" || echo "python"`
+# list the available recipes
+default:
+    @just --list
 
-# run the main script
-run:
-    {{ PYTHON }} main.py
-
-# run the test suite
-test:
-    {{ PYTHON }} -m pytest -v tests/unit/
-
-# format, lint and type check the code
-check:
-    ruff format . && ruff check .
-    ty check .
-
-# install app + dev dependencies (uv, or pip into the activated virtual environment)
+# install the app and dev dependencies into .venv
 install-deps:
-    if command -v uv >/dev/null 2>&1; then uv sync; else python -m pip install -r requirements-dev.txt; fi
+    uv sync
 
-# regenerate requirements.txt and requirements-dev.txt from pyproject.toml (maintainers; needs uv)
+# start the HTTP + MCP server on http://localhost:8003
+run:
+    uv run python main.py
+
+# auto-fix lint and formatting problems (changes files)
+fix:
+    uv run ruff check --fix .
+    uv run ruff format .
+
+# lint, format and type check exactly as CI does (changes nothing)
+check:
+    uv run ruff check --no-fix .
+    uv run ruff format --check .
+    uv run ty check .
+
+# unit tests exactly as CI does (no server needed)
+test:
+    uv run pytest tests/unit tests/misc -ra
+
+# integration tests as CI does: start the server first with `just run` in another terminal
+test-integration:
+    uv run pytest tests/mcp tests/llm -ra
+
+# everything CI runs that doesn't need a live server: run this before you push
+ci: check test
+
+# re-export requirements*.txt from uv.lock, so pip, uv and CI install identical versions
+export-requirements:
+    uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt
+    uv export --frozen --no-hashes --no-emit-project -o requirements-dev.txt
+
+# upgrade every dependency in uv.lock, then re-export requirements*.txt (maintainers)
 update-dependencies:
-    @command -v uv >/dev/null 2>&1 || { echo "error: update-dependencies needs uv. The requirements files are generated with 'uv pip compile', and plain pip can't read the [dependency-groups] table in pyproject.toml. Install uv: https://docs.astral.sh/uv/"; exit 1; }
-    uv pip compile pyproject.toml -o requirements.txt
-    uv pip compile pyproject.toml --group dev -o requirements-dev.txt
+    uv lock --upgrade
+    just export-requirements

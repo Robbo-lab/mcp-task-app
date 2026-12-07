@@ -11,7 +11,9 @@ def test_get_task_by_name_not_found():
 
     response = client.get("/tasks/by-name/NonExistentTask")
     assert response.status_code == HTTP_NOT_FOUND
-    assert response.json() == {"detail": "Task with name 'NonExistentTask' could not be found."}
+    assert response.json() == {
+        "detail": "Task with name 'NonExistentTask' could not be found."
+    }
 
 
 def test_get_task_by_id_not_found():
@@ -30,31 +32,19 @@ def test_list_tasks():
     assert isinstance(response.json(), list)
 
 
-def test_post_route_exists():
-    routes = [
-        (route.path, route.methods) for route in app.routes if hasattr(route, "methods")
-    ]
+def _has_route(path: str, method: str) -> bool:
+    # Check the OpenAPI schema, not app.routes: since FastAPI 0.137, included
+    # routers stay nested in app.routes instead of being flattened into it.
+    return method.lower() in app.openapi()["paths"].get(path, {})
 
-    assert any(path == "/tasks" and "POST" in methods for path, methods in routes)
+
+def test_post_route_exists():
+    assert _has_route("/tasks", "POST")
 
 
 def test_delete():
-    routes = [
-        (route.path, route.methods) for route in app.routes if hasattr(route, "methods")
-    ]
-
-    assert any(
-        path == "/tasks/by-name/{name}" and "DELETE" in methods
-        for path, methods in routes
-    )
+    assert _has_route("/tasks/by-name/{name}", "DELETE")
 
 
 def test_complete_tasks():
-    routes = [
-        (route.path, route.methods) for route in app.routes if hasattr(route, "methods")
-    ]
-
-    assert any(
-        path == "/tasks/by-name/{name}/complete" and "PATCH" in methods
-        for path, methods in routes
-    )
+    assert _has_route("/tasks/by-name/{name}/complete", "PATCH")

@@ -1,0 +1,809 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "cacheScope": "public",
+    "resultType": "complete",
+    "tools": [
+      {
+        "_meta": { "fastmcp": { "tags": ["unit-conversion"] } },
+        "description": "HTTP endpoint: convert miles to kilometers with input validation.\n\nArgs:\n    body: Request body containing the distance in miles.\n\nReturns:\n    JSON dict with the result and operation name, or an error message.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "miles": {
+              "type": "number",
+              "minimum": 0.0,
+              "title": "Miles",
+              "description": "Distance in miles (>= 0)"
+            }
+          },
+          "required": ["miles"]
+        },
+        "name": "convert_miles_to_kilometers",
+        "outputSchema": {
+          "properties": {
+            "result": { "type": "number", "title": "Result" },
+            "operation": { "type": "string", "title": "Operation" },
+            "audited_at": { "type": "number", "title": "Audited At" }
+          },
+          "type": "object",
+          "required": ["result", "operation", "audited_at"],
+          "title": "MilestoKmResponse",
+          "description": "Response model for miles to kilometers conversion.\nAttributes: result is the converted distance, operation indicates the conversion type, and audited_at is a timestamp for auditing.",
+          "x-fastmcp-top-level-schema": "MilestoKmResponse"
+        },
+        "title": "Convert Miles To Kilometers"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["system"] } },
+        "description": "Generate content synchronously.\nUses the LLMClient.models.generate_content pattern.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "title": "Provider",
+              "description": "The provider name (e.g., 'gemini', 'openai')"
+            },
+            "model": {
+              "type": "string",
+              "title": "Model",
+              "description": "The specific model ID to use"
+            },
+            "messages": {
+              "items": {
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "title": "Role",
+                    "description": "The role of the message sender"
+                  },
+                  "content": {
+                    "type": "string",
+                    "title": "Content",
+                    "description": "The text content of the message"
+                  }
+                },
+                "type": "object",
+                "required": ["role", "content"],
+                "title": "ChatMessage",
+                "description": "A single turn in a conversation."
+              },
+              "type": "array",
+              "title": "Messages",
+              "description": "The conversation history"
+            },
+            "extra": {
+              "additionalProperties": true,
+              "type": "object",
+              "title": "Extra",
+              "description": "Provider-specific parameters"
+            }
+          },
+          "required": ["provider", "model", "messages"]
+        },
+        "name": "generate_sync_v1_llm_generate_post",
+        "title": "Generate Sync V1 Llm Generate Post"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["system"] } },
+        "description": "Enqueue content for background generation.\nUses the LLMClient.models.enqueue_content pattern.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "title": "Provider",
+              "description": "The provider name (e.g., 'gemini', 'openai')"
+            },
+            "model": {
+              "type": "string",
+              "title": "Model",
+              "description": "The specific model ID to use"
+            },
+            "messages": {
+              "items": {
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "title": "Role",
+                    "description": "The role of the message sender"
+                  },
+                  "content": {
+                    "type": "string",
+                    "title": "Content",
+                    "description": "The text content of the message"
+                  }
+                },
+                "type": "object",
+                "required": ["role", "content"],
+                "title": "ChatMessage",
+                "description": "A single turn in a conversation."
+              },
+              "type": "array",
+              "title": "Messages",
+              "description": "The conversation history"
+            },
+            "extra": {
+              "additionalProperties": true,
+              "type": "object",
+              "title": "Extra",
+              "description": "Provider-specific parameters"
+            }
+          },
+          "required": ["provider", "model", "messages"]
+        },
+        "name": "generate_async_v1_llm_enqueue_post",
+        "title": "Generate Async V1 Llm Enqueue Post"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["system"] } },
+        "description": "Check the status and result of a background job.",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "job_id": { "type": "string", "title": "Job Id" } },
+          "required": ["job_id"]
+        },
+        "name": "get_job_status_v1_llm_jobs",
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": { "type": "string", "title": "Id" },
+                    "request": {
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "title": "Provider",
+                          "description": "The provider name (e.g., 'gemini', 'openai')"
+                        },
+                        "model": {
+                          "type": "string",
+                          "title": "Model",
+                          "description": "The specific model ID to use"
+                        },
+                        "messages": {
+                          "items": {
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "title": "Role",
+                                "description": "The role of the message sender"
+                              },
+                              "content": {
+                                "type": "string",
+                                "title": "Content",
+                                "description": "The text content of the message"
+                              }
+                            },
+                            "type": "object",
+                            "required": ["role", "content"],
+                            "title": "ChatMessage",
+                            "description": "A single turn in a conversation."
+                          },
+                          "type": "array",
+                          "title": "Messages",
+                          "description": "The conversation history"
+                        },
+                        "extra": {
+                          "additionalProperties": true,
+                          "type": "object",
+                          "title": "Extra",
+                          "description": "Provider-specific parameters"
+                        }
+                      },
+                      "type": "object",
+                      "required": ["provider", "model", "messages"],
+                      "title": "LLMRouteRequest",
+                      "description": "A unified request for routing to different LLM providers."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Created At"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Updated At"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "pending",
+                      "title": "Status",
+                      "default": "pending"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["request"],
+                  "title": "PendingJob",
+                  "description": "A job that is waiting in the queue."
+                },
+                {
+                  "properties": {
+                    "id": { "type": "string", "title": "Id" },
+                    "request": {
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "title": "Provider",
+                          "description": "The provider name (e.g., 'gemini', 'openai')"
+                        },
+                        "model": {
+                          "type": "string",
+                          "title": "Model",
+                          "description": "The specific model ID to use"
+                        },
+                        "messages": {
+                          "items": {
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "title": "Role",
+                                "description": "The role of the message sender"
+                              },
+                              "content": {
+                                "type": "string",
+                                "title": "Content",
+                                "description": "The text content of the message"
+                              }
+                            },
+                            "type": "object",
+                            "required": ["role", "content"],
+                            "title": "ChatMessage",
+                            "description": "A single turn in a conversation."
+                          },
+                          "type": "array",
+                          "title": "Messages",
+                          "description": "The conversation history"
+                        },
+                        "extra": {
+                          "additionalProperties": true,
+                          "type": "object",
+                          "title": "Extra",
+                          "description": "Provider-specific parameters"
+                        }
+                      },
+                      "type": "object",
+                      "required": ["provider", "model", "messages"],
+                      "title": "LLMRouteRequest",
+                      "description": "A unified request for routing to different LLM providers."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Created At"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Updated At"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "processing",
+                      "title": "Status",
+                      "default": "processing"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["request"],
+                  "title": "ProcessingJob",
+                  "description": "A job that is currently being executed by a worker."
+                },
+                {
+                  "properties": {
+                    "id": { "type": "string", "title": "Id" },
+                    "request": {
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "title": "Provider",
+                          "description": "The provider name (e.g., 'gemini', 'openai')"
+                        },
+                        "model": {
+                          "type": "string",
+                          "title": "Model",
+                          "description": "The specific model ID to use"
+                        },
+                        "messages": {
+                          "items": {
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "title": "Role",
+                                "description": "The role of the message sender"
+                              },
+                              "content": {
+                                "type": "string",
+                                "title": "Content",
+                                "description": "The text content of the message"
+                              }
+                            },
+                            "type": "object",
+                            "required": ["role", "content"],
+                            "title": "ChatMessage",
+                            "description": "A single turn in a conversation."
+                          },
+                          "type": "array",
+                          "title": "Messages",
+                          "description": "The conversation history"
+                        },
+                        "extra": {
+                          "additionalProperties": true,
+                          "type": "object",
+                          "title": "Extra",
+                          "description": "Provider-specific parameters"
+                        }
+                      },
+                      "type": "object",
+                      "required": ["provider", "model", "messages"],
+                      "title": "LLMRouteRequest",
+                      "description": "A unified request for routing to different LLM providers."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Created At"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Updated At"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "failed"],
+                      "title": "Status"
+                    },
+                    "outcome": {
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "root": {
+                              "properties": {
+                                "text": { "type": "string", "title": "Text" },
+                                "raw_response": { "title": "Raw Response" }
+                              },
+                              "type": "object",
+                              "required": ["text"],
+                              "title": "LLMResponse",
+                              "description": "Provider-agnostic response model."
+                            },
+                            "status": {
+                              "type": "string",
+                              "const": "ok",
+                              "title": "Status",
+                              "default": "ok"
+                            }
+                          },
+                          "type": "object",
+                          "required": ["root"],
+                          "title": "Ok",
+                          "description": "Successful result container."
+                        },
+                        {
+                          "properties": {
+                            "root": { "type": "string", "title": "Root" },
+                            "status": {
+                              "type": "string",
+                              "const": "error",
+                              "title": "Status",
+                              "default": "error"
+                            }
+                          },
+                          "type": "object",
+                          "required": ["root"],
+                          "title": "Err",
+                          "description": "Error result container."
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "required": ["request", "status", "outcome"],
+                  "title": "FinishedJob",
+                  "description": "A job that has reached a terminal state (Success or Failure)."
+                }
+              ],
+              "x-fastmcp-top-level-schema": "Job"
+            }
+          },
+          "required": ["result"],
+          "x-fastmcp-wrap-result": true
+        },
+        "title": "Get Job Status V1 Llm Jobs"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["system"] } },
+        "description": "Root",
+        "inputSchema": { "type": "object", "properties": {}, "required": [] },
+        "name": "root",
+        "title": "Root"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["system"] } },
+        "description": "Health",
+        "inputSchema": { "type": "object", "properties": {}, "required": [] },
+        "name": "health_health_get",
+        "title": "Health Health Get"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Get Task By Name",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            }
+          },
+          "required": []
+        },
+        "name": "get_task_by_name_get_name_get",
+        "outputSchema": {
+          "properties": {
+            "id": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Id"
+            },
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            },
+            "type": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Type"
+            },
+            "description": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Description"
+            },
+            "completed": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Completed",
+              "default": false
+            },
+            "task_started": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Started",
+              "default": "2026-12-03T11:12:54.978293"
+            },
+            "task_ended": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Ended"
+            }
+          },
+          "type": "object",
+          "title": "PLTask",
+          "x-fastmcp-top-level-schema": "PLTask"
+        },
+        "title": "Get Task By Name Get Name Get"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Get Task By Id",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Task Id"
+            }
+          },
+          "required": []
+        },
+        "name": "get_task_by_id_get_id_get",
+        "outputSchema": {
+          "properties": {
+            "id": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Id"
+            },
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            },
+            "type": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Type"
+            },
+            "description": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Description"
+            },
+            "completed": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Completed",
+              "default": false
+            },
+            "task_started": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Started",
+              "default": "2026-12-03T11:12:54.978293"
+            },
+            "task_ended": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Ended"
+            }
+          },
+          "type": "object",
+          "title": "PLTask",
+          "x-fastmcp-top-level-schema": "PLTask"
+        },
+        "title": "Get Task By Id Get Id Get"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Delete Task By Name",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            }
+          },
+          "required": []
+        },
+        "name": "delete_task_by_name_delete_post",
+        "title": "Delete Task By Name Delete Post"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Create Task",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "anyOf": [{ "type": "integer" }, { "type": "null" }],
+                      "title": "Id"
+                    },
+                    "name": {
+                      "anyOf": [{ "type": "string" }, { "type": "null" }],
+                      "title": "Name"
+                    },
+                    "type": {
+                      "anyOf": [{ "type": "string" }, { "type": "null" }],
+                      "title": "Type"
+                    },
+                    "description": {
+                      "anyOf": [{ "type": "string" }, { "type": "null" }],
+                      "title": "Description"
+                    },
+                    "completed": {
+                      "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+                      "title": "Completed",
+                      "default": false
+                    },
+                    "task_started": {
+                      "anyOf": [
+                        { "type": "string", "format": "date-time" },
+                        { "type": "null" }
+                      ],
+                      "title": "Task Started",
+                      "default": "2026-12-03T11:12:54.978293"
+                    },
+                    "task_ended": {
+                      "anyOf": [
+                        { "type": "string", "format": "date-time" },
+                        { "type": "null" }
+                      ],
+                      "title": "Task Ended"
+                    }
+                  },
+                  "type": "object",
+                  "title": "PLTask"
+                },
+                { "type": "null" }
+              ],
+              "title": "Task"
+            }
+          },
+          "required": []
+        },
+        "name": "create_task_add_post",
+        "outputSchema": {
+          "properties": {
+            "id": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Id"
+            },
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            },
+            "type": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Type"
+            },
+            "description": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Description"
+            },
+            "completed": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Completed",
+              "default": false
+            },
+            "task_started": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Started",
+              "default": "2026-12-03T11:12:54.978293"
+            },
+            "task_ended": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Ended"
+            }
+          },
+          "type": "object",
+          "title": "PLTask",
+          "x-fastmcp-top-level-schema": "PLTask"
+        },
+        "title": "Create Task Add Post"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Filter Task By Type",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "task_type": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Task Type"
+            }
+          },
+          "required": []
+        },
+        "name": "filter_task_by_type_task_list_get",
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "items": {
+                "properties": {
+                  "id": {
+                    "anyOf": [{ "type": "integer" }, { "type": "null" }],
+                    "title": "Id"
+                  },
+                  "name": {
+                    "anyOf": [{ "type": "string" }, { "type": "null" }],
+                    "title": "Name"
+                  },
+                  "type": {
+                    "anyOf": [{ "type": "string" }, { "type": "null" }],
+                    "title": "Type"
+                  },
+                  "description": {
+                    "anyOf": [{ "type": "string" }, { "type": "null" }],
+                    "title": "Description"
+                  },
+                  "completed": {
+                    "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+                    "title": "Completed",
+                    "default": false
+                  },
+                  "task_started": {
+                    "anyOf": [
+                      { "type": "string", "format": "date-time" },
+                      { "type": "null" }
+                    ],
+                    "title": "Task Started",
+                    "default": "2026-12-03T11:12:54.978293"
+                  },
+                  "task_ended": {
+                    "anyOf": [
+                      { "type": "string", "format": "date-time" },
+                      { "type": "null" }
+                    ],
+                    "title": "Task Ended"
+                  }
+                },
+                "type": "object",
+                "title": "PLTask"
+              },
+              "type": "array",
+              "title": "Response Filter Task By Type Task List Get"
+            }
+          },
+          "required": ["result"],
+          "x-fastmcp-wrap-result": true
+        },
+        "title": "Filter Task By Type Task List Get"
+      },
+      {
+        "_meta": { "fastmcp": { "tags": ["task"] } },
+        "description": "Complete Task",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            }
+          },
+          "required": []
+        },
+        "name": "complete_task_complete_post",
+        "outputSchema": {
+          "properties": {
+            "id": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Id"
+            },
+            "name": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Name"
+            },
+            "type": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Type"
+            },
+            "description": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Description"
+            },
+            "completed": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Completed",
+              "default": false
+            },
+            "task_started": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Started",
+              "default": "2026-12-03T11:12:54.978293"
+            },
+            "task_ended": {
+              "anyOf": [
+                { "type": "string", "format": "date-time" },
+                { "type": "null" }
+              ],
+              "title": "Task Ended"
+            }
+          },
+          "type": "object",
+          "title": "PLTask",
+          "x-fastmcp-top-level-schema": "PLTask"
+        },
+        "title": "Complete Task Complete Post"
+      }
+    ],
+    "ttlMs": 300000,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "Unit Converter MCP Server",
+        "version": "1.2.1"
+      }
+    }
+  }
+}
