@@ -119,3 +119,6 @@ indent-style = "space"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests/mcp", "tests/llm"]
+# importlib mode stops tests/ being put on sys.path, where tests/mcp/ would
+# shadow the real `mcp` package and break `from main import app`.
+addopts = ["--import-mode=importlib"]
