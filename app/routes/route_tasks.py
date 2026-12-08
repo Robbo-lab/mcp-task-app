@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Query
+from fastapi import Depends, Path, Query
 from sqlalchemy.orm import Session
 
 from app.api.task_handler import TaskHandler
+from app.core.exceptions import APIException
 from app.data.pydantic_objects import PLTask, TaskType
 from app.routes.router_handler import Router
 from app.services.database import get_session_api
@@ -11,81 +12,100 @@ from app.services.database import get_session_api
 task_router = Router.task_router
 
 
-@task_router.get("/get-name", response_model=PLTask)
+# Search for a task by name
+@task_router.get(
+    "/tasks/by-name/{name}",
+    response_model=PLTask,
+    operation_id="get_task_by_name_get_name_get",
+)
 def get_task_by_name(
     session: Annotated[Session, Depends(get_session_api)],
-    name: Annotated[str, Query(description="Exact name of the task to retrieve.")]
+    name: Annotated[str, Path(description="Exact name of the task to retrieve.")],
 ) -> PLTask:
+    """Retrieve a task by its name or return 404 if not found."""
     task = TaskHandler.get_task_by_name(session, name)
 
-
-    if task is None:
-        raise HTTPException(
+    if not task:
+        raise APIException(
             status_code=404, detail=f"Task with name '{name}' could not be found."
         )
 
     return task
 
 
-@task_router.get("/get-id", response_model=PLTask)
+# Search for a task by ID
+@task_router.get(
+    "/tasks/{task_id}",
+    response_model=PLTask,
+    operation_id="get_task_by_id_get_id_get",
+)
 def get_task_by_id(
     session: Annotated[Session, Depends(get_session_api)],
-    task_id: Annotated[int, Query(description="Unique ID of the task to retrieve.")]
+    task_id: Annotated[int, Path(description="Unique ID of the task to retrieve.")],
 ) -> PLTask:
+    """Retrieve a task by its ID or return 404 if not found."""
     task = TaskHandler.get_task_by_id(session, task_id)
 
-    if task is None:
-        raise HTTPException(
+    if not task:
+        raise APIException(
             status_code=404, detail=f"Task with id '{task_id}' could not be found."
         )
 
     return task
 
 
-@task_router.post("/delete")
+# Delete a task by name
+@task_router.delete(
+    "/tasks/by-name/{name}",
+    operation_id="delete_task_by_name_delete_post",
+)
 def delete_task_by_name(
     session: Annotated[Session, Depends(get_session_api)],
-    name: Annotated[str, Query(description="Exact name of the task to delete.")]
+    name: Annotated[str, Path(description="Exact name of the task to delete.")],
 ):
-    deleted = TaskHandler.delete_task(session, name)
+    """Delete a task by its name."""
+    TaskHandler.delete_task(session, name)
 
-    if not deleted:
-        raise HTTPException(
-            status_code=404,
-        detail=f"Task with name '{name}' could not be found."
-        )
 
-@task_router.post("/add")
+# Create a task in a Schema
+@task_router.post("/tasks", operation_id="create_task_add_post")
 def create_task(
-    session: Annotated[Session, Depends(get_session_api)], task: PLTask | None = None
+    session: Annotated[Session, Depends(get_session_api)], task: PLTask
 ) -> PLTask:
-    try:
-        if task is None:
-            raise HTTPException(status_code=400, detail="task is required")
-        task = TaskHandler.add_task_to_db(session, task)
-    except Exception as e:
-        raise e
-    return task
+    """Create and save a new task in the database."""
+    return TaskHandler.add_task_to_db(session, task)
 
 
-@task_router.get("/task-list")
+# List all the tasks, with or without parameters
+@task_router.get("/tasks", operation_id="filter_task_by_type_task_list_get")
 def filter_task_by_type(
     session: Annotated[Session, Depends(get_session_api)],
     task_type: Annotated[
-    TaskType | None,
-    Query(description="Task category to filter by. Omit to retrieve all tasks.")
-] = None
+        TaskType | None,
+        Query(description="Task category to filter by. Omit to retrieve all tasks."),
+    ] = None,
 ) -> list[PLTask]:
+    """List all tasks or filter them by type."""
     return TaskHandler.list_tasks(session, task_type)
 
-@task_router.post("/complete")
+
+# Complete a task by name
+@task_router.patch(
+    "/tasks/by-name/{name}/complete",
+    operation_id="complete_task_complete_post",
+)
 def complete_task(
     session: Annotated[Session, Depends(get_session_api)],
-    name: Annotated[str, Query(description="Exact name of the task to mark as completed.")]
+    name: Annotated[
+        str, Path(description="Exact name of the task to mark as completed.")
+    ],
 ) -> PLTask:
+    """Mark a task as completed using its name."""
     task = TaskHandler.get_task_by_name(session, name)
-    if task is None:
-        raise HTTPException(
-            status_code=404, detail=f"Task with name '{name}' could not be found."
+    if not task:
+        raise APIException(
+            status_code=404,
+            detail=f"Task with name '{name}' could not be found.",
         )
+
     return TaskHandler.complete_task(session, task)

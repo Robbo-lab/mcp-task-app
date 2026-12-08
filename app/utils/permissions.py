@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+
 from app.utils.get_principal import Principal
 
 READ_ROLES = {"task.read"}

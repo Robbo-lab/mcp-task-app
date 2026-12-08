@@ -110,7 +110,7 @@ python main.py
 uv run --env-file .env python main.py
 ```
 
-**Without a Gemini key** (conversion and task tools only), any of these work: `python main.py`, `python -m main`, `uv run main.py`, or `just run` (uses uv if it's installed, otherwise the activated venv's `python`).
+**Without a Gemini key** (conversion and task tools only), any of these work: `python main.py`, `python -m main`, `uv run main.py`, or `just run` (needs uv).
 
 If Gemini calls fail with `No client registered for provider: gemini`, the server was started without the key. See [`USAGE.md`](USAGE.md) for the full walkthrough.
 
@@ -198,23 +198,37 @@ See [`USAGE.md`](USAGE.md#6-explore-with-the-mcp-inspector) for more Inspector c
 
 ## Run Tests
 
-Run the test suite:
+The tests come in two groups, and CI runs both:
+
+- **Unit tests** (`tests/unit`, `tests/misc`) need no server.
+- **Integration tests** (`tests/mcp`, `tests/llm`) call a live server on `http://localhost:8003`, so start it first (see above) in another terminal.
 
 ```bash
-python -m pytest -v
+# unit tests
+python -m pytest tests/unit tests/misc     # or: uv run pytest tests/unit tests/misc, or: just test
+
+# integration tests (server running)
+python -m pytest tests/mcp tests/llm       # or: uv run pytest tests/mcp tests/llm, or: just test-integration
 ```
 
-Or with UV:
+### Before you push
+
+Run the same checks as CI so your pull request goes green first time:
 
 ```bash
-uv run pytest -v
+just ci
 ```
 
-Or with just:
+Without just, run the commands it wraps:
 
 ```bash
-just test
+ruff check --no-fix .
+ruff format --check .
+ty check .
+python -m pytest tests/unit tests/misc
 ```
+
+If lint or formatting fails, `just fix` (or `ruff check --fix . && ruff format .`) fixes most problems automatically.
 
 ## Adding Extensions
 
@@ -268,7 +282,7 @@ For detailed contribution guidelines, see [CONTRIBUTION.md](CONTRIBUTION.md).
 
 ## Notes
 
-**To run test curl commands see `app/docs/curl_testing/mcp_curl_test_examples.md`.**
+**To run test curl commands see** [mcp_curl_test_examples.md](app/docs/curl_testing/mcp_curl_test_examples.md).
 
 macOS/Linux (bash/zsh)
 - The examples above will work as-is.
@@ -289,9 +303,13 @@ curl -s -X POST http://localhost:8003/mcp/ -H "Content-Type: application/json" -
 
 ## Tool Installation Notes
 
-### Just Command Runner (Recommended)
+### Just Command Runner (Optional)
 
-This project uses `just` to simplify common tasks like running the server and tests.
+[`just`](https://github.com/casey/just) gives short commands for common tasks: `just run`, `just test`, `just ci` and more. It's optional: every recipe is a plain command you can run yourself (see the [justfile](justfile)). Recipes run through [uv](https://docs.astral.sh/uv/), so you need uv installed to use them, on any OS.
+
+`just check` and `just test` run exactly what CI runs, so `just ci` passing locally means the lint and unit-test jobs will pass too.
+
+**Dependencies:** `uv.lock` is the source of truth. `requirements.txt` and `requirements-dev.txt` are exported from it, so pip, uv and CI all install the same versions. Don't edit them by hand: after changing `pyproject.toml`, run `uv lock && just export-requirements` (or `just update-dependencies` to upgrade everything).
 
 ### Recommended Installation
 

@@ -1,10 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Unit Converter API Tutorial",
-    "description": "FastAPI endpoints auto-exposed as MCP tools via FastMCP, with resources and prompts.",
-    "version": "1.2.1"
+    "title": "MCP Task and Conversion Server",
+    "description": "HTTP API providing task management, unit conversion, and LLM routing capabilities. FastAPI endpoints are exposed as MCP tools through FastMCP. MCP resources and prompts are documented separately in the project documentation.",
+    "version": "0.0.2"
   },
+  "servers": [
+    {
+      "url": "http://localhost:8003",
+      "description": "Local development server"
+    }
+  ],
   "paths": {
     "/celsius-to-fahrenheit": {
       "post": {

@@ -1,5 +1,9 @@
 # MCP curl testing
 
+**curl quick reference**
+Looking for copy-pasteable commands? See: [Developers Quick Curl reference](curl_quick_reference.md)
+For detailed test scenarios and expected outputs continue.
+
 Use these commands against the running MCP/HTTP server started with `python main.py` (defaults to `http://localhost:8003`).
 
 The server speaks MCP protocol **2026-07-28 only**. That protocol is stateless: there is no `initialize` handshake and no `Mcp-Session-Id`. Instead, every request carries:
@@ -120,6 +124,34 @@ curl -s -X POST "$BASE/convert-miles-to-kilometers" \
   -H "Content-Type: application/json" \
   -H "$AUTH" \
   -d '{"miles": 3.1}'
+  
+```
+
+## Task REST API Examples
+
+```bash
+# Get task by name
+curl "$BASE/tasks/by-name/Example"
+
+# Get task by ID
+curl "$BASE/tasks/1"
+
+# List tasks
+curl "$BASE/tasks"
+
+# Filter tasks
+curl "$BASE/tasks?task_type=Agriculture"
+
+# Create a task
+curl -X POST "$BASE/tasks" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Study Python","type":"study","description":"Complete assignment"}'
+
+# Delete task
+curl -X DELETE "$BASE/tasks/by-name/Example"
+
+# Complete task
+curl -X PATCH "$BASE/tasks/by-name/Example/complete"
 ```
 
 Each command returns JSON (tools/resources/prompts over MCP) or plain text/JSON (HTTP endpoints). Adjust `BASE`, `MCP`, or bearer token if you run the server on a different host/port.

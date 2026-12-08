@@ -1,11 +1,12 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.task_handler import TaskHandler
+from app.core.exceptions import APIException
 from app.data.pydantic_objects import PLTask, TaskType
 from app.services.database import get_session_api
 from app.utils.get_principal import Principal
@@ -69,7 +70,7 @@ class ListTasksInput(BaseModel):
 
     task_type: TaskType | None = Field(
         default=None,
-        description="Task category to filter by. Valid values are Agriculture and Construction. Omit to retrieve all tasks."
+        description="Task category to filter by. Valid values are Agriculture and Construction. Omit to retrieve all tasks.",
     )
 
 
@@ -208,11 +209,15 @@ def delete_task_tool(
     """
     enforce_task_write_permissions(principal)
 
-    deleted = TaskHandler.delete_task(session, body.name)
-    if not deleted:
-        return DeleteTaskByNameOutput(
-            message=f"Task '{body.name}' was not found",
-        )
+    try:
+        TaskHandler.delete_task(session, body.name)
+    except APIException as err:
+        if err.status_code == status.HTTP_404_NOT_FOUND:
+            return DeleteTaskByNameOutput(
+                message=f"Task '{body.name}' was not found",
+            )
+        raise
+
     return DeleteTaskByNameOutput(
         message=f"Task '{body.name}' was deleted",
     )
@@ -241,9 +246,7 @@ def get_task_by_name_tool(
     """
     enforce_task_read_permissions(principal)
 
-
     task = TaskHandler.get_task_by_name(session, body.name)
-
 
     if task is None:
         return GetTaskOutput(
@@ -283,7 +286,6 @@ def get_task_by_id_tool(
     enforce_task_read_permissions(principal)
 
     task = TaskHandler.get_task_by_id(session, body.id)
-
 
     if task is None:
         return GetTaskOutput(

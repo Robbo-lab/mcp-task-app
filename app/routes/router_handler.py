@@ -1,6 +1,5 @@
+import importlib
 import inspect
-import os
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -14,22 +13,18 @@ class Router:
 
     @classmethod
     def load_all_routes(cls):
-        for root, _dirs, files in os.walk("app/routes"):
-            for file in files:
-                file_path = os.path.join(root, file)
-                try:
-                    if "__pycache__" in file_path:
-                        continue
+        """Import every route_*.py module so its endpoints attach to the routers.
 
-                    if Path(file_path).name.startswith("route_"):
-                        module_name = Path(file_path).stem
-                        spec = spec_from_file_location(module_name, file_path)
-                        if spec and spec.loader:
-                            module = module_from_spec(spec)
-                            spec.loader.exec_module(module)
-
-                except (UnicodeDecodeError, PermissionError):
-                    continue
+        Modules are imported by their package name (e.g. app.routes.route_llm),
+        so Python runs each one only once: calling this twice, or importing a
+        route module elsewhere first, cannot register its endpoints again.
+        The folder is found from this file, so the current folder doesn't matter.
+        """
+        routes_dir = Path(__file__).resolve().parent
+        project_root = routes_dir.parents[1]
+        for path in sorted(routes_dir.rglob("route_*.py")):
+            module_name = ".".join(path.relative_to(project_root).with_suffix("").parts)
+            importlib.import_module(module_name)
 
     @classmethod
     def add_routes_to_app(cls, app):

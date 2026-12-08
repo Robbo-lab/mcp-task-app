@@ -7,6 +7,7 @@ import uvicorn
 from fastapi import APIRouter, FastAPI
 from fastmcp import FastMCP
 
+from app.core.settings import settings
 from app.llm.state import queue
 from app.mcp.mcp_prompts.converter_prompts import explain_conversion_prompt
 from app.mcp.mcp_resources.converter_resources import RESOURCE_DEFINITIONS
@@ -17,10 +18,22 @@ from app.security.rate_limit import RateLimitMiddleware
 from app.utils.resource_utils import register_resources
 
 # FastAPI app for plain HTTP
+PORT = 8003
 app = FastAPI(
-    title="Unit Converter MCP Server",
-    description="FastAPI endpoints auto-exposed as MCP tools via FastMCP, with resources and prompts.",
-    version="1.2.1",
+    title="MCP Task, Conversion and LLM Routing Server",
+    description=(
+        "HTTP API providing task management, unit conversion, and LLM routing "
+        "capabilities. FastAPI endpoints are exposed as MCP tools through "
+        "FastMCP. MCP resources and prompts are documented separately in the "
+        "project documentation."
+    ),
+    version="0.0.2",
+    servers=[
+        {
+            "url": "http://localhost:" + str(PORT),
+            "description": "Local development server",
+        },
+    ],
 )
 
 # --- Rate Limiting ---
@@ -40,8 +53,11 @@ Router.add_routes_to_app(app)
 # FastMCP server generated from FastAPI OpenAPI (tools) plus manual resources/prompts
 mcp = FastMCP.from_fastapi(
     app,
-    name="Unit Converter MCP Server",
-    instructions="Unit conversion tools with supporting resources and prompts.",
+    name="MCP Task, Conversion and LLM Routing Server",
+    instructions=(
+        "Provides task management, unit conversion, and LLM routing tools. "
+        "Additional MCP resources and prompts are available separately."
+    ),
     version=app.version,
     cache_ttl=300,
     cache_scope="public",
@@ -97,18 +113,19 @@ app.mount("/mcp", mcp_http_app)
 if __name__ == "__main__":
     import uvicorn
 
-    PORT = 8003
-
     print(
         "Starting the Unit Converter API server (HTTP + MCP tools/resources/prompts)..."
     )
-    print(f"HTTP docs:      http://localhost:{PORT}/docs")
-    print(f"HTTP redoc:     http://localhost:{PORT}/redoc")
-    print(f"MCP endpoint:   http://localhost:{PORT}/mcp (HTTP)")
+    print(f"HTTP docs:      http://{settings.server_host}:{settings.server_port}/docs")
+    print(f"HTTP redoc:     http://{settings.server_host}:{settings.server_port}/redoc")
+    print(
+        f"MCP endpoint:   http://{settings.server_host}:"
+        f"{settings.server_port}/mcp (HTTP)"
+    )
 
     uvicorn.run(
         app,
-        host="localhost",
-        port=PORT,
+        host=settings.server_host,
+        port=settings.server_port,
         log_level="trace",  # Uvicorn internal logging
     )

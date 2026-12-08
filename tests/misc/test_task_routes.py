@@ -1,63 +1,123 @@
-import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.routes.route_tasks import task_router
-from app.services.database import LocalSession, clear_table
-from app.data.database_objects import DBTask
+from main import app
 
-app = FastAPI()
-app.include_router(task_router)
-client = TestClient(app)
-@pytest.fixture(autouse=True)
-def setup_database():
-    with LocalSession() as session:
-        if session.get_bind().url.database != "./test_issue11.db":
-            pytest.fail("REST tests must use the dedicated test database.")
+HTTP_OK = 200
+HTTP_NOT_FOUND = 404
+HTTP_UNPROCESSABLE_ENTITY = 422
 
-        clear_table(session, DBTask)
 
-def test_get_task_by_name_missing_name():
-    response = client.get("/get-name")
-    assert response.status_code == 422
+def test_get_task_by_name_not_found():
+    client = TestClient(app)
 
-def test_get_id_missing():
-    response = client.get("/get-id")
-    assert response.status_code == 422
+    response = client.get("/tasks/by-name/NonExistentTask")
+    assert response.status_code == HTTP_NOT_FOUND
+    assert response.json() == {
+        "detail": "Task with name 'NonExistentTask' could not be found."
+    }
+
+
+def test_get_task_by_id_not_found():
+    client = TestClient(app)
+
+    response = client.get("/tasks/999999")
+    assert response.status_code == HTTP_NOT_FOUND
+    assert response.json() == {"detail": "Task with id '999999' could not be found."}
+
+
+def test_list_tasks():
+    client = TestClient(app)
+
+    response = client.get("/tasks")
+    assert response.status_code == HTTP_OK
+    assert isinstance(response.json(), list)
+
+
+def _has_route(path: str, method: str) -> bool:
+    # Check the OpenAPI schema, not app.routes: since FastAPI 0.137, included
+    # routers stay nested in app.routes instead of being flattened into it.
+    return method.lower() in app.openapi()["paths"].get(path, {})
+
+
+def test_post_route_exists():
+    assert _has_route("/tasks", "POST")
+
+
+def test_delete():
+    assert _has_route("/tasks/by-name/{name}", "DELETE")
+
+
+def test_complete_tasks():
+    assert _has_route("/tasks/by-name/{name}/complete", "PATCH")
+
 
 def test_get_id_invalid():
-    response = client.get("/get-id", params={"task_id": "abc"})
-    assert response.status_code == 422
+    client = TestClient(app)
 
-def test_delete_task_missing_name():
-    response = client.post("/delete")
-    assert response.status_code == 422
+    response = client.get("/tasks/abc")
+    assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
-def test_complete_task_missing_name():
-    response = client.post("/complete")
-    assert response.status_code == 422
 
 def test_task_list_invalid_type():
-    response = client.get("/task-list", params={"task_type": "Pending"})
-    assert response.status_code == 422
+    client = TestClient(app)
 
-def test_get_name_nonexistent():
-    response = client.get("/get-name", params={"name": "Task99"})
-    assert response.status_code == 404
+    response = client.get("/tasks", params={"task_type": "Pending"})
+    assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
-def test_get_id_nonexistent():
-    response = client.get("/get-id", params={"task_id": 999})
-    assert response.status_code == 404
 
 def test_delete_task_nonexistent():
-    response = client.post("/delete", params={"name": "Task99"})
-    assert response.status_code == 404
+    client = TestClient(app)
+
+    response = client.delete("/tasks/by-name/Task99")
+    assert response.status_code == HTTP_NOT_FOUND
+
 
 def test_complete_task_nonexistent():
-    response = client.post("/complete", params={"name": "Task99"})
-    assert response.status_code == 404
+    client = TestClient(app)
 
-def test_task_list_without_filter():
-    response = client.get("/task-list")
-    assert response.status_code == 200
-    assert response.json() == []
+    response = client.patch("/tasks/by-name/Task99/complete")
+    assert response.status_code == HTTP_NOT_FOUND
+
+
+def test_get_task_by_name_required_parameter():
+    parameters = app.openapi()["paths"]["/tasks/by-name/{name}"]["get"]["parameters"]
+
+    parameter = next(p for p in parameters if p["name"] == "name")
+
+    assert parameter["required"] is True
+    assert parameter["in"] == "path"
+    assert parameter["description"]
+
+
+def test_get_task_by_id_required_parameter():
+    parameters = app.openapi()["paths"]["/tasks/{task_id}"]["get"]["parameters"]
+
+    parameter = next(p for p in parameters if p["name"] == "task_id")
+
+    assert parameter["required"] is True
+    assert parameter["in"] == "path"
+    assert parameter["description"]
+    assert parameter["schema"]["type"] == "integer"
+
+
+def test_delete_task_required_parameter():
+    parameters = app.openapi()["paths"]["/tasks/by-name/{name}"]["delete"]["parameters"]
+
+    parameter = next(p for p in parameters if p["name"] == "name")
+
+    assert parameter["required"] is True
+    assert parameter["in"] == "path"
+    assert parameter["description"]
+    assert parameter["schema"]["type"] == "string"
+
+
+def test_complete_task_required_parameter():
+    parameters = app.openapi()["paths"]["/tasks/by-name/{name}/complete"]["patch"][
+        "parameters"
+    ]
+
+    parameter = next(p for p in parameters if p["name"] == "name")
+
+    assert parameter["required"] is True
+    assert parameter["in"] == "path"
+    assert parameter["description"]
