@@ -14,7 +14,7 @@ def task_manager_prompt(user_request: str) -> list[Message]:
         "4. Use delete_task only when the user clearly asks to delete or remove a task.\n"
         "5. Use complete_task when the user wants to finish, complete, or mark a task as done.\n"
         "6. Use get_task_by_name or get_task_by_id when the user wants information about one specific task.\n"
-        "7. Use list_tasks when the user wants to see multiple tasks, such as pending or completed tasks.\n"
+        "7. Use list_tasks when the user wants to retrieve all tasks or filter by Agriculture or Construction. Omit task_type to retrieve all tasks.\n"
         "8. If required information is missing, ask a short clarification question instead of guessing.\n"
         "9. After using a tool, explain the result clearly using the tool response."
     )

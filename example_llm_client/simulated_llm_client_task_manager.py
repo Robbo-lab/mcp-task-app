@@ -6,6 +6,7 @@ from typing import Any, cast
 
 from dotenv import load_dotenv
 
+from app.data.pydantic_objects import TaskType
 from app.llm.base import BaseLLMClient, LLMRequest
 from app.llm.providers.gemini.client import GeminiClient
 from app.llm.providers.gemini.models import (
@@ -113,19 +114,18 @@ def get_available_tools() -> list[dict[str, Any]]:
                 {
                     "name": "list_tasks",
                     "description": (
-                        "List tasks filtered by status. "
-                        "Use when the user wants to see pending or completed tasks."
+                        "Retrieve all tasks or filter tasks by category. "
+                        "Omit the category filter to retrieve all tasks."
                     ),
                     "parameters": {
                         "type": "object",
                         "properties": {
                             "task_type": {
                                 "type": "string",
-                                "description": "Task status filter.",
-                                "enum": ["Pending", "Completed"],
+                                "description": "Optional task category filter.",
+                                "enum": [category.value for category in TaskType],
                             }
                         },
-                        "required": ["task_type"],
                     },
                 },
                 {

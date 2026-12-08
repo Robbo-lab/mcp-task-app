@@ -140,7 +140,7 @@ curl "$BASE/tasks/1"
 curl "$BASE/tasks"
 
 # Filter tasks
-curl "$BASE/tasks?task_type=example"
+curl "$BASE/tasks?task_type=Agriculture"
 
 # Create a task
 curl -X POST "$BASE/tasks" \

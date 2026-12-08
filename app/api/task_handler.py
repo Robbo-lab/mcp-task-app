@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import APIException
 from app.data.database_objects import DBTask
-from app.data.pydantic_objects import PLTask
+from app.data.pydantic_objects import PLTask, TaskType
 from app.services.database import DataBaseMethods
 
 
@@ -97,48 +97,56 @@ class TaskHandler:
         else:
             raise APIException(status_code=404, detail="Task not found")
 
-    # Don't like repetitive nature of this func
     @classmethod
-    def get_task(cls, db, name: str | int):
+    def get_task(cls, db: Session, name_or_id: str | int) -> PLTask | None:
         """
-        Gets a task by its name or id.
+        Retrieve a task by either its name or ID.
 
         Args:
-            db (Session): Database session
-            name (str, int): Name or id of the task
+            db (Session): Database session.
+            name_or_id (str | int): Name or ID of the task.
 
         Returns:
-            PLTask | False: The task, or False if it doesn't exist
-
-        Raises:
-            Exception: If name isn't a str or int
+            PLTask | None: The retrieved task or None if not found.
         """
-        if type(name) is str:
-            dbtask = DataBaseMethods.get_object_by_name(db, DBTask, name)
-        elif type(name) is int:
-            dbtask = DataBaseMethods.get_object_by_id(db, DBTask, name)
-        else:
-            raise Exception("Name must be int or str")
+        if isinstance(name_or_id, str):
+            return cls.get_task_by_name(db, name_or_id)
 
+        if isinstance(name_or_id, int):
+            return cls.get_task_by_id(db, name_or_id)
+
+        raise TypeError("name_or_id must be either a name or an id")
+
+    @classmethod
+    def get_task_by_name(cls, db: Session, name: str) -> PLTask | None:
+        """This method gets a task by its name."""
+        dbtask = DataBaseMethods.get_object_by_name(db, DBTask, name)
         if dbtask:
-            # makes sure that the returned task is a pydantic object
             return cls.__from_db_to_pl(dbtask)
-        return False
+        return None
 
     @classmethod
-    def list_tasks(cls, db: Session, _type: str | None = None):
+    def get_task_by_id(cls, db: Session, task_id: int) -> PLTask | None:
+        """This method gets a task by ID."""
+        dbtask = DataBaseMethods.get_object_by_id(db, DBTask, task_id)
+        if dbtask:
+            return cls.__from_db_to_pl(dbtask)
+        return None
+
+    @classmethod
+    def list_tasks(cls, db: Session, task_type: TaskType | None = None) -> list[PLTask]:
         """
-        Lists tasks, optionally only those of one type.
+        Retrieve all tasks or filter tasks by category.
 
         Args:
-            db (Session): Database session
-            _type (str, optional): Only return tasks of this type.
-                Leave out to return every task.
+            db (Session): Database session.
+            task_type (TaskType | None): Optional task category filter.
 
         Returns:
-            list[PLTask]: The matching tasks
+            list[PLTask]: List of tasks matching the filter,
+                or all tasks if no filter is provided.
         """
-        tasks = DataBaseMethods.query_db(db, DBTask, "type", _type)
+        tasks = DataBaseMethods.query_db(db, DBTask, "type", task_type)
         new_list = []
 
         for task in tasks:

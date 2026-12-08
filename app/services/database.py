@@ -148,7 +148,7 @@ class DataBaseMethods:
     def query_db(db: Session, obj_ref, field: str, value) -> list[DBTask]:
         if value is None:
             try:
-                return db.query(obj_ref).filter(obj_ref.id).all()
+                return db.query(obj_ref).all()
             except Exception as err:
                 raise HTTPException(
                     status_code=404,

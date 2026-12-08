@@ -1,6 +1,14 @@
 from datetime import datetime
+from enum import StrEnum
 
 from pydantic import BaseModel
+
+
+class TaskType(StrEnum):
+    """Supported task categories for filtering."""
+
+    AGRICULTURE = "Agriculture"
+    CONSTRUCTION = "Construction"
 
 
 # PLTask stands for Pydantic Task
